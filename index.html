@@ -1,0 +1,56 @@
+<button id="speakBtn">播放韓文</button>
+
+<script>
+let voices = [];
+
+// 1. 取得 voices（iOS 必須等 onvoiceschanged）
+function loadVoices() {
+  voices = speechSynthesis.getVoices();
+  console.log("voices loaded:", voices);
+}
+
+// 初次載入
+loadVoices();
+
+// iOS / Safari 常用觸發
+speechSynthesis.onvoiceschanged = () => {
+  loadVoices();
+};
+
+// 2. 找韓文 voice（多種 fallback）
+function getKoreanVoice() {
+  return (
+    voices.find(v => v.lang === "ko-KR") ||
+    voices.find(v => v.lang && v.lang.includes("ko")) ||
+    voices.find(v => v.name.toLowerCase().includes("korean")) ||
+    null
+  );
+}
+
+// 3. 播放
+function speakKorean(text) {
+  speechSynthesis.cancel(); // 避免疊音
+
+  const utterance = new SpeechSynthesisUtterance(text);
+
+  const koreanVoice = getKoreanVoice();
+
+  if (koreanVoice) {
+    utterance.voice = koreanVoice;
+    console.log("✅ 使用 voice:", koreanVoice.name);
+  } else {
+    console.log("⚠️ 沒找到韓文 voice，改用 lang fallback");
+    utterance.lang = "ko-KR";
+  }
+
+  utterance.rate = 1;
+  utterance.pitch = 1;
+
+  speechSynthesis.speak(utterance);
+}
+
+// 4. 按鈕測試
+document.getElementById("speakBtn").addEventListener("click", () => {
+  speakKorean("안녕하세요 저는 한국어 음성을 테스트하고 있어요");
+});
+</script>
